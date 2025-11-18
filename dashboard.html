@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Dashboard</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* Base Container & Body overrides */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0fdf4; 
+            margin: 0; 
+            padding: 0; 
+            display: block; 
+            background-image: url("https://www.bhg.com/thmb/yoa-gJvBBPmwHqV8e7qQ7reNsGA=/1983x0/filters:no_upscale():strip_icc()/Fertilizing-plants-0440837aeee64749832645ba62572f95.jpg");
+        }
+        .dash-container { 
+            max-width: 900px; 
+            margin: 20px auto; 
+            background: #fff; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            padding: 0; 
+            overflow: hidden; 
+        }
+
+        /* Header (Green Banner) */
+        .header { 
+            background-color: #d1fae5; 
+            color: #1b5e20; 
+            text-align: center; 
+            padding: 15px 20px; 
+            font-weight: 600; 
+            font-size: 1.1rem; 
+        }
+        .header img { 
+            vertical-align: middle; 
+            margin-right: 8px; 
+        }
+
+        /* Farm Info Summary */
+        .farm-info { 
+            text-align: center; 
+            padding: 15px 20px 25px; 
+            color: #4b5563; 
+            border-bottom: 1px solid #e5e7eb; 
+        }
+        .farm-info p { 
+            margin: 5px 0; 
+        }
+        .farm-info strong { 
+            color: #1b5e20; 
+        }
+        .info-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px; 
+            margin-top: 15px; 
+            font-size: 0.9rem; 
+            padding: 0 20px;
+        }
+        .info-item { 
+            background-color: #f7fdee; 
+            padding: 10px; 
+            border-radius: 8px; 
+        }
+        .info-grid .loc-item {
+            grid-column: span 4; 
+            max-width: 50%; 
+            margin: 0 auto;
+        }
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .info-grid .loc-item {
+                grid-column: span 2; 
+                max-width: 100%;
+            }
+        }
+
+        /* Main Status Cards */
+        .status-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 20px; 
+            padding: 25px 20px; 
+            background-color: #fff; 
+        }
+        .status-card { 
+            border-radius: 12px; 
+            padding: 20px; 
+            text-align: center; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+        }
+
+        .soil-health { background-color: #d1fae5; color: #065f46; }
+        .npk-status { background-color: #f0fdf4; border: 1px solid #d1fae5; color: #10b981; }
+        .crop-stage { background-color: #d1fae5; color: #065f46; }
+
+        .status-card .label { font-size: 0.9rem; color: #4b5563; margin-bottom: 3px; }
+        .status-card .value { font-size: 2rem; font-weight: bold; }
+        .status-card .note { font-size: 0.8rem; margin-top: 5px; color: #6b7280; }
+        
+        /* NPK Analysis Section */
+        .npk-analysis { 
+            padding: 20px; 
+            background-color: #f9fafb; 
+            border-top: 1px solid #e5e7eb; 
+        }
+        .npk-analysis h2 { 
+            text-align: center; 
+            color: #1b5e20; 
+            margin-top: 0; 
+            margin-bottom: 20px; 
+            font-size: 1.4rem; 
+        }
+        .npk-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 20px; 
+        }
+        @media (max-width: 768px) {
+            .npk-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .npk-item { 
+            background-color: #fff; 
+            padding: 15px; 
+            border-radius: 8px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05); 
+        }
+
+        .nutrient-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 10px; 
+        }
+        .nutrient-header span { 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+        }
+        .nutrient-header .status-tag { 
+            padding: 2px 8px; 
+            border-radius: 9999px; 
+            font-size: 0.75rem; 
+            font-weight: bold; 
+            text-transform: capitalize;
+        }
+        
+        /* Status Colors */
+        .deficient { background-color: #fee2e2; color: #dc2626; }
+        .low { background-color: #fff7ed; color: #f97316; } 
+        .adequate { background-color: #d1fae5; color: #1b5e20; }
+
+        .npk-details p { 
+            margin: 5px 0; 
+            font-size: 0.9rem; 
+            color: #4b5563; 
+        }
+        .npk-details strong { 
+            color: #1b5e20; 
+        }
+        .npk-details .value { 
+            font-size: 1.5rem; 
+            font-weight: bold; 
+            color: #1b5e20; 
+        }
+
+        .progress-bar-container { 
+            background-color: #e5e7eb; 
+            border-radius: 8px; 
+            height: 8px; 
+            margin-top: 10px; 
+            overflow: hidden; 
+        }
+        .progress-bar { 
+            height: 100%; 
+            border-radius: 8px; 
+        }
+        .progress-bar.n { background-color: #3b82f6; }
+        .progress-bar.p { background-color: #f97316; }
+        .progress-bar.k { background-color: #8b5cf6; }
+
+        .progress-label { 
+            font-size: 0.75rem; 
+            text-align: right; 
+            margin-top: 5px; 
+            color: #4b5563; 
+        }
+
+        /* Override/Hide elements from original dashboard.html */
+        #summary, #nCard, #pCard, #kCard, #phCard { display: none !important; }
+
+        .back-btn { 
+            display: block; 
+            margin: 20px auto 20px auto; 
+            background: #1b5e20; 
+            color: #fff; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 16px; 
+        }
+    </style>
+</head>
+<body>
+    <div class="dash-container">
+        <div class="header">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWxlYWZhcm0iPjxwYXRoIGQ9Ik00IDIwYy0uNyAwLTEuNS0uMi0yLS41LS43LS41LTEuNS0uOC0yLjUtLjNMMiAzdi40Yy0uOC0uMS0xLjMtLjQtMi0uOGwtLjEtLjFWNEMxLjQgMy4zLjYgMi40IDAgMWguNy4zYy0uNS0uNS0xLS43LTEuNy0uNVMuNy4zIDIgMGMxLS43IDEuNS0uOCA2LjUtMy42VjcuOWMtLjEgMS43LS44IDMtMiA0LjJMNC4yIDEyYy0uNC4yLS43LjQtMSAxVjIwaC0xVjI1VjIwSjQiLz48cGF0aCBkPSJtMTYgMTggNi41LTMuNi0zLjEtMy4xYy0xLjIgMS4yLTItLjgtMi45LS45LS42LS4xLTEuMS43LTEuNy0uOVYzTDE3IDEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTQ1LCAxOC41LCA5LjUpIi8+PC9zdmc+" width="20" height="20" alt="Leaf Icon">
+            Farm Data Recorded Successfully!
+        </div>
+
+        <div class="farm-info">
+            <p>Your soil and crop information has been analyzed. View your personalized dashboard below:</p>
+            <div class="info-grid">
+                <div class="info-item">
+                    <p><strong>Farmer:</strong></p>
+                    <p id="farmerName">User</p>
+                </div>
+                <div class="info-item">
+                    <p><strong>Crop:</strong></p>
+                    <p id="cropName">--</p>
+                </div>
+                <div class="info-item">
+                    <p><strong>Soil Type:</strong></p>
+                    <p id="soilType">--</p>
+                </div>
+                <div class="info-item">
+                    <p><strong>pH Level:</strong></p>
+                    <p id="phValue">--</p>
+                </div>
+                <div class="info-item loc-item">
+                    <p><strong>Location:</strong></p>
+                    <p id="locationName">--</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card soil-health">
+                <div class="label">Soil Health</div>
+                <div class="value" id="soilHealthStatus">--</div>
+                <div class="note" id="phLevelNote">pH: --</div>
+            </div>
+            <div class="status-card npk-status">
+                <div class="label">NPK Status</div>
+                <div class="value" id="npkAvgDeficiency">--</div>
+                <div class="note">Average Deficiency</div>
+            </div>
+            <div class="status-card crop-stage">
+                <div class="label">Crop Stage</div>
+                <div class="value" id="cropStageName">Coming soon</div>
+                <div class="note">Lorem ipsum dolor sit, amet consectetur adipisicing.</div>
+            </div>
+        </div>
+        
+        <div class="npk-analysis">
+            <h2>SOIL NPK Analysis</h2>
+            <p style="text-align:center; font-size:0.9rem; color:#4b5563;">Monitor your soil nutrient levels and requirements</p>
+            <div class="npk-grid">
+                <div class="npk-item">
+                    <div class="nutrient-header">
+                        <span>Nitrogen (N)</span>
+                        <span class="status-tag" id="nStatus">--</span>
+                    </div>
+                    <div class="npk-details">
+                        <p>Currently Available Levels</p>
+                        <p><span class="value" id="nAvailable">--</span> kg/ha</p>
+                        <p>Required: <strong id="nRequired">--</strong> kg/ha</p>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar n" id="nProgress" style="width: 0%;"></div> 
+                    </div>
+                    <div class="progress-label">Progress to Target: <strong id="nTargetPercent">--%</strong></div>
+                </div>
+                
+                <div class="npk-item">
+                    <div class="nutrient-header">
+                        <span>Phosphorus (P)</span>
+                        <span class="status-tag" id="pStatus">--</span>
+                    </div>
+                    <div class="npk-details">
+                        <p>Currently Available Levels</p>
+                        <p><span class="value" id="pAvailable">--</span> kg/ha</p>
+                        <p>Required: <strong id="pRequired">--</strong> kg/ha</p>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar p" id="pProgress" style="width: 0%;"></div> 
+                    </div>
+                    <div class="progress-label">Progress to Target: <strong id="pTargetPercent">--%</strong></div>
+                </div>
+                
+                <div class="npk-item">
+                    <div class="nutrient-header">
+                        <span>Potassium (K)</span>
+                        <span class="status-tag" id="kStatus">--</span>
+                    </div>
+                    <div class="npk-details">
+                        <p>Currently Available Levels</p>
+                        <p><span class="value" id="kAvailable">--</span> kg/ha</p>
+                        <p>Required: <strong id="kRequired">--</strong> kg/ha</p>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar k" id="kProgress" style="width: 0%;"></div> 
+                    </div>
+                    <div class="progress-label">Progress to Target: <strong id="kTargetPercent">--%</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <button class="back-btn" onclick="window.location.href='ex.html'">🔙 Back to Input</button>
+    </div>
+  <script>
+ 
+  const data = JSON.parse(localStorage.getItem("npkResult"));
+
+  if (data) {
+    // Fill farmer + field info
+    document.getElementById("farmerName").innerText = data.farmer;
+    document.getElementById("cropName").innerText = data.crop;
+    document.getElementById("soilType").innerText = data.soil;
+    document.getElementById("phValue").innerText = data.ph;
+    document.getElementById("locationName").innerText = data.location;
+
+    // Soil health status
+    document.getElementById("soilHealthStatus").innerText = 
+      (data.ph >= 6 && data.ph <= 7.5) ? "Healthy" : "Needs Attention";
+    document.getElementById("phLevelNote").innerText = data.phNote;
+
+    // Helper function to cap percentage at 100%
+    function capPercent(value, target) {
+      return Math.min(value / target, 1);
+    }
+
+    // Calculate average deficiency % (capped at 100%)
+    const avgPercent = Math.round(
+      (capPercent(data.n, data.tn) + capPercent(data.p, data.tp) + capPercent(data.k, data.tk)) / 3 * 100
+    );
+
+    // Update Average Deficiency text
+    const avgDefElem = document.getElementById("npkAvgDeficiency");
+    avgDefElem.innerText = avgPercent + "%";
+
+    // Add color coding based on average %
+    if (avgPercent >= 80) {
+      avgDefElem.style.color = "#059669"; // green
+    } else if (avgPercent >= 50) {
+      avgDefElem.style.color = "#f97316"; // orange
+    } else {
+      avgDefElem.style.color = "#dc2626"; // red
+    }
+
+    // NPK details
+    document.getElementById("nAvailable").innerText = data.n;
+    document.getElementById("nRequired").innerText = data.tn;
+    document.getElementById("nProgress").style.width = `${capPercent(data.n, data.tn) * 100}%`;
+    document.getElementById("nTargetPercent").innerText = Math.round(capPercent(data.n, data.tn) * 100) + "%";
+
+    document.getElementById("pAvailable").innerText = data.p;
+    document.getElementById("pRequired").innerText = data.tp;
+    document.getElementById("pProgress").style.width = `${capPercent(data.p, data.tp) * 100}%`;
+    document.getElementById("pTargetPercent").innerText = Math.round(capPercent(data.p, data.tp) * 100) + "%";
+
+    document.getElementById("kAvailable").innerText = data.k;
+    document.getElementById("kRequired").innerText = data.tk;
+    document.getElementById("kProgress").style.width = `${capPercent(data.k, data.tk) * 100}%`;
+    document.getElementById("kTargetPercent").innerText = Math.round(capPercent(data.k, data.tk) * 100) + "%";
+
+    // Status tags (deficient / low / adequate)
+    function getStatusTag(value, target) {
+      const percent = (value / target) * 100;
+      if (percent >= 80) return { text: "adequate", cls: "adequate" };
+      if (percent >= 50) return { text: "low", cls: "low" };
+      return { text: "deficient", cls: "deficient" };
+    }
+
+    const nTag = getStatusTag(data.n, data.tn);
+    const pTag = getStatusTag(data.p, data.tp);
+    const kTag = getStatusTag(data.k, data.tk);
+
+    document.getElementById("nStatus").innerText = nTag.text;
+    document.getElementById("nStatus").classList.add(nTag.cls);
+
+    document.getElementById("pStatus").innerText = pTag.text;
+    document.getElementById("pStatus").classList.add(pTag.cls);
+
+    document.getElementById("kStatus").innerText = kTag.text;
+    document.getElementById("kStatus").classList.add(kTag.cls);
+  }
+</script>
+
+  
+</body>
+</html>
